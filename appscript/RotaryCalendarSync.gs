@@ -1574,19 +1574,19 @@ function generateNewsletter() {
 // ═══════════════════════════════════════════════════════════════
 //  AGENDA GENERATOR
 //  Web app (?app=agenda, no password — read-only). Renders a printable
-//  15-row meeting agenda in the browser and can export it as a Google Doc.
+//  17-row meeting agenda in the browser and can export it as a Google Doc.
 // ═══════════════════════════════════════════════════════════════
 
 const OFFICERS_SHEET = "Officers";
-// Officer roles rendered in "Committee Announcements" (row 7), display order.
+// Officer roles rendered in "Committee Announcements", display order.
 const COMMITTEE_CHAIR_ROLES = ["Service Chair", "Youth Chair", "Membership Chair", "International Chair", "Foundation Chair"];
-// How far past the selected meeting to look when suggesting Club Announcements (row 6).
+// How far past the selected meeting to look when suggesting Club Announcements.
 const AGENDA_ANNOUNCE_LOOKAHEAD_DAYS = 21;
 
 // Which event types get a generated agenda. Meetings/Assemblies always
 // qualify; Social/Service only qualify when they land on a Thursday (the
 // club's regular meeting day) — ad hoc weekend socials etc. don't need the
-// full 15-row ritual agenda. Used by the picker and to guard direct calls.
+// full 17-row ritual agenda. Used by the picker and to guard direct calls.
 const AGENDA_MEETING_TYPES  = ["Meeting", "Assembly"];
 const AGENDA_THURSDAY_TYPES = ["Social", "Service"];
 
@@ -1623,7 +1623,7 @@ function officerNames_(officers, role) {
   return (officers.byRole[role] || []).join(" / ");
 }
 
-/** Club Announcements (row 6) suggestions: dateless Message rows still showing,
+/** Club Announcements suggestions: dateless Message rows still showing,
  * plus non-meeting events (excluding Grey Bears) between the meeting date and a
  * few weeks out. Editable by the president before generating/printing. */
 function getAgendaAnnouncements_(row, allData, tz) {
@@ -1657,7 +1657,7 @@ function getAgendaAnnouncements_(row, allData, tz) {
   return lines.map(l => l.text).join("\n");
 }
 
-/** Next Meeting (row 13): the next Meeting/Assembly after this row's date, with
+/** Next Meeting row: the next Meeting/Assembly after this row's date, with
  * its speaker/topic + newsletter blurb, then anything happening between the
  * two meetings (excluding Grey Bears and other Message rows). */
 function getNextMeetingAgendaText_(row, allData, tz) {
@@ -1707,7 +1707,7 @@ function getNextMeetingAgendaText_(row, allData, tz) {
 }
 
 /** Assemble everything needed to render/export one meeting's agenda: the title
- * block, the 15 filled agenda rows, and the leadership list. Shared by the HTML
+ * block, the 17 filled agenda rows, and the leadership list. Shared by the HTML
  * render and the Doc export so they never drift. */
 function buildAgendaModel_(rowIndex, announcementsOverride) {
   const ss    = SpreadsheetApp.getActiveSpreadsheet();
@@ -1742,25 +1742,30 @@ function buildAgendaModel_(rowIndex, announcementsOverride) {
     .map(role => role.replace(" Chair", "") + ": " + officerNames_(officers, role))
     .join("\n");
 
+  // Row numbers are display-only and derived from position below — don't
+  // hardcode them elsewhere. The client finds the editable announcements box via
+  // the `editable` flag, not by number.
   const rows = [
-    { n: 1,  what: "Call to Order",                     how: "Ring the Bell",                                    who: mcOrPres },
-    { n: 2,  what: "4-Way Test",                         how: "Everyone stand",                                   who: v(COL.FOUR_WAY_TEST) },
-    { n: 3,  what: "Thought for the Day",                how: "Quick quotation",                                  who: v(COL.THOUGHT) },
-    { n: 4,  what: "Visiting Rotarian and Guest Intros",  how: "Greeter",                                          who: v(COL.GREETER) },
-    { n: 5,  what: "Raffle",                             how: "Share current total",                              who: treasurer },
-    { n: 6,  what: "Club Announcements",                 how: announcements,                                      who: mcOrPres },
-    { n: 7,  what: "Committee Announcements",            how: committeeLines,                                     who: "Committee Chairs" },
-    { n: 8,  what: "Detective",                          how: "Bag Person: " + v(COL.BAG_PERSON),                 who: v(COL.DETECTIVE) },
-    { n: 9,  what: "Check for late arrivals",            how: "Ask Greeter",                                      who: v(COL.GREETER) },
-    { n: 10, what: "Speaker",
+    { what: "Call to Order",                     how: "Ring the Bell",                                    who: mcOrPres },
+    { what: "4-Way Test",                         how: "Everyone stand",                                   who: v(COL.FOUR_WAY_TEST) },
+    { what: "Thought for the Day",                how: "Quick quotation",                                  who: v(COL.THOUGHT) },
+    { what: "Rotarian of the Month",              how: "Present the pin — they wear it all month",         who: mcOrPres },
+    { what: "Visiting Rotarian and Guest Intros",  how: "Greeter",                                          who: v(COL.GREETER) },
+    { what: "Foundation Video",                   how: "Play the Rotary Foundation video (2–3 min)",       who: v(COL.AV_ZOOM) },
+    { what: "Raffle",                             how: "Share current total",                              who: treasurer },
+    { what: "Club Announcements",                 how: announcements,                                      who: mcOrPres, editable: true },
+    { what: "Committee Announcements",            how: committeeLines,                                     who: "Committee Chairs" },
+    { what: "Detective / Guest Speaker",           how: "Bag Person: " + v(COL.BAG_PERSON),                 who: v(COL.DETECTIVE) },
+    { what: "Check for late arrivals",            how: "Ask Greeter",                                      who: v(COL.GREETER) },
+    { what: "Speaker",
       how: (speaker && topic) ? (speaker + ": " + topic) : (speaker || topic || "None"),
       who: v(COL.INTRODUCER) || v(COL.SPEAKER_ORGANIZER) },
-    { n: 11, what: "Happy Bucks",                        how: "Any good news to share; bragging is encouraged",  who: mcOrPres },
-    { n: 12, what: "Raffle",                             how: "Drawing: Speaker / Cards: " + treasurer,           who: "" },
-    { n: 13, what: "Next Meeting",                       how: getNextMeetingAgendaText_(row, allData, tz),        who: president },
-    { n: 14, what: "Guest Thank You",                    how: "Encourage to return",                              who: mcOrPres },
-    { n: 15, what: "Ring bell to close",                 how: "“Service above self” – ding!",                     who: mcOrPres },
-  ];
+    { what: "Happy Bucks",                        how: "Any good news to share; bragging is encouraged",  who: mcOrPres },
+    { what: "Raffle",                             how: "Drawing: Speaker / Cards: " + treasurer,           who: "" },
+    { what: "Next Meeting",                       how: getNextMeetingAgendaText_(row, allData, tz),        who: president },
+    { what: "Guest Thank You",                    how: "Encourage to return",                              who: mcOrPres },
+    { what: "Ring bell to close",                 how: "“Service above self” – ding!",                     who: mcOrPres },
+  ].map((r, i) => Object.assign({ n: i + 1 }, r));
 
   const duties = ROLE_FIELDS.map(f => ({ label: f.label, who: v(f.col) }));
 
@@ -5754,7 +5759,7 @@ function render(model){
   tbody.innerHTML='';
   model.rows.forEach(function(r){
     var tr=document.createElement('tr');
-    if(r.n===6){
+    if(r.editable){
       tr.innerHTML='<td class="n">'+r.n+'</td><td class="what">'+esc(r.what)+'</td>'+
         '<td><div id="ann-box" class="ann-edit" contenteditable="true">'+esc(r.how)+'</div><div class="notes-block"></div></td>'+
         '<td class="who">'+esc(r.who)+'</td>';
@@ -5797,7 +5802,7 @@ function nl2br(s){return esc(s).split('\\n').join('<br>');}
 // and every major word processor already knows how to paste it.
 function buildCopyHtml(ann){
   var rowsHtml=current.rows.map(function(r){
-    var howText=(r.n===6)?ann:r.how;
+    var howText=r.editable?ann:r.how;
     return '<tr><td style="text-align:center;border:1px solid #999;padding:4px 6px">'+r.n+'</td>'+
       '<td style="border:1px solid #999;padding:4px 6px"><b>'+esc(r.what)+'</b></td>'+
       '<td style="border:1px solid #999;padding:4px 6px">'+nl2br(howText)+'</td>'+

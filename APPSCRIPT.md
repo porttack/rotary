@@ -135,7 +135,7 @@ flowchart LR
 | *(none)* | `getDutyEditorHtml()` | **No** | Assign MC/Greeter/AV-Zoom/etc. duties for upcoming Meetings, Assemblies, Socials. |
 | `assistant` | `getCalendarAssistantHtml()` | No app password — gated by deployment access ("Only myself") | AI chat that proposes calendar changes for Eric to approve. |
 | `events` | `getEventEditorHtml()` | Yes (`KANBAN_PASSWORD`) | Member-facing create/edit for non-meeting events (Social, Service, Fundraiser, Committee, Message, Other). |
-| `agenda` | `getAgendaEditorHtml()` | **No** | Printable 15-row meeting agenda + duty table. Read-only, so nothing to gate. |
+| `agenda` | `getAgendaEditorHtml()` | **No** | Printable 17-row meeting agenda + duty table. Read-only, so nothing to gate. |
 | `book` | `getBookSpeakerHtml()` | Yes (`KANBAN_PASSWORD`) | One-step "enter a new speaker + assign to a Meeting" form; also drops a matching Speaker Pipeline card. |
 | `move` | `getMoveSpeakerHtml()` | Yes (`KANBAN_PASSWORD`) | Reassign an already-booked speaker from one Meeting to another. |
 | `edit` | `getEditSpeakerHtml()` | Yes (`KANBAN_PASSWORD`) | Fix up a booked speaker's fields, or clear them from a Meeting entirely. |

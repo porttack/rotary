@@ -549,7 +549,7 @@ reload.
 ## Agenda Generator
 
 A read-only, unauthenticated web app (`?app=agenda`, `getAgendaEditorHtml()`)
-that renders a printable 15-row meeting agenda in the browser — styled after
+that renders a printable 17-row meeting agenda in the browser — styled after
 `assets/ref/meeting_agenda_example.docx` — for a chosen upcoming meeting, with
 buttons to **Print** (browser print, `@media print` hides the header/picker) or
 **Copy for Doc** (copies the agenda to the clipboard as rich HTML, built
@@ -575,15 +575,34 @@ Youth, Membership, International, Foundation) for the Committee Announcements
 row. The Club Leadership list at the bottom of the agenda is every row of the
 Officers tab, in sheet order.
 
-**Row sourcing:** most of the 15 rows pull directly from the selected meeting's
-duty columns (4-Way-Test, Thought, Greeter, Detective, Bag Person), the
+**Row sourcing:** most of the 17 rows pull directly from the selected meeting's
+duty columns (4-Way-Test, Thought, Greeter, AV/Zoom, Detective, Bag Person), the
 Officers tab (President/Treasurer/chairs), and the speaker fields
 (Introducer ‖ Speaker Organizer for "who," Main Speaker/Topic for "how"). Rows
-1, 6, 11, 14, and 15 use **MC ‖ President** (`mcOrPres` — the meeting's MC duty
+1, 4, 8, 13, 16, and 17 use **MC ‖ President** (`mcOrPres` — the meeting's MC duty
 if set, else the Officers-tab President) for "who," not the President alone.
-Row 12's "who" is deliberately left blank (`who: ""`) — the raffle
-drawing/cards duty isn't tracked as a named assignment. Two rows are computed:
-- **Club Announcements** (row 6) — an editable box, pre-filled by
+The second Raffle row's "who" is deliberately left blank (`who: ""`) — the raffle
+drawing/cards duty isn't tracked as a named assignment. Row numbers are just
+each row's position in the `rows` array in `buildAgendaModel_` (assigned by a
+trailing `.map`), so inserting a row renumbers everything after it — nothing
+should hardcode a row number; the client finds the editable announcements box
+via the row's `editable: true` flag, not `n === 6`.
+
+**Detective / Guest Speaker** (row 10) is the same slot with a dual label: most
+weeks it's the Detective + Bag Person fines segment, other weeks a short guest
+speaker (distinct from the main program speaker in row 12) takes the slot. The
+row is only relabeled — "who" is still the `DETECTIVE` duty and "how" still
+shows the Bag Person, so a guest speaker's name isn't pulled from the sheet.
+
+**Rotarian of the Month / Foundation Video:** two static ritual rows, no sheet
+data behind either. *Rotarian of the Month* (row 4) sits after Thought for the
+Day and *before* the guest intros so the honoree is wearing their pin for the
+rest of the meeting; "who" is `mcOrPres`. The honoree's name isn't stored
+anywhere (no column, no Officers-tab entry) — the MC just announces it.
+*Foundation Video* (row 6, a 2–3 minute video) sits immediately after
+Visiting Rotarian and Guest Intros; its "who" is the meeting's **AV/Zoom** duty
+(whoever plays it), blank if unassigned. Two rows are computed:
+- **Club Announcements** (row 8) — an editable box, pre-filled by
   `getAgendaAnnouncements_()` from the master calendar: any still-showing
   `Message` rows plus non-meeting events (excluding Grey Bears) within
   `AGENDA_ANNOUNCE_LOOKAHEAD_DAYS` (21) of the meeting. The president edits/
@@ -595,7 +614,7 @@ drawing/cards duty isn't tracked as a named assignment. Two rows are computed:
   page flow instead, so nothing scrolls or gets cut off. Both outputs also
   leave blank space beneath for handwritten additions — a dashed box in the
   Word Doc export, one `.notes-block` (min-height ~7em) in the HTML page.
-- **Next Meeting** (row 13) — `getNextMeetingAgendaText_()` finds the next
+- **Next Meeting** (row 15) — `getNextMeetingAgendaText_()` finds the next
   non-cancelled `AGENDA_MEETING_TYPES` row after this one (Meeting/Assembly
   only — narrower than the picker's Thursday-social/service allowance, since
   this row previews the next *speaker* program), shows its speaker/topic +
@@ -608,7 +627,7 @@ in `buildAgendaModel_` synthesizes a "TBD" string for a missing person. (The
 "Next Meeting" row's "TBD" is unrelated informational text — it means no
 future meeting was found at all, not a missing duty.)
 
-**Meeting Duties table:** a second table, below the 15-row agenda and above
+**Meeting Duties table:** a second table, below the 17-row agenda and above
 Club Leadership, listing every `ROLE_FIELDS` duty (MC, Setup/Teardown, AV/Zoom,
 Greeter, 4-Way-Test, Thought, Detective, Bag Person) with its raw assigned name
 or blank — `model.duties`, built once in `buildAgendaModel_` and rendered
@@ -699,7 +718,7 @@ into the RTF export — so the two never drift.
 | `saveSpeakerEdit(password, eventsRow, speaker, editor)` | Edit a Speaker client | Edits a booked speaker's fields, syncs a linked pipeline card |
 | `clearSpeaker(password, eventsRow, editor)` | Edit a Speaker client | Unbooks a speaker from a meeting; reverts a linked pipeline card |
 | `getOfficers_()` | Agenda Generator | Reads the Officers tab (Role \| Name) |
-| `buildAgendaModel_(rowIndex, announcementsOverride)` | Agenda Generator | Shared title block + 15 agenda rows + leadership list |
+| `buildAgendaModel_(rowIndex, announcementsOverride)` | Agenda Generator | Shared title block + 17 agenda rows + leadership list |
 | `getAgendaData()` | Agenda Generator client | Upcoming meeting picker list + model for the next one |
 | `getAgendaModel(rowIndex)` | Agenda Generator client | Rebuilds the model when the picker selection changes |
 | `processMessage(chatHistory)` | AI Assistant client | Runs AI tool-use loop |

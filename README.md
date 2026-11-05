@@ -20,7 +20,7 @@ small toolkit, all still driven by that one Sheet:
 - **Duty Editor** — assign meeting/assembly/social roles (MC, Greeter, etc.) without touching the spreadsheet
 - **Event Editor** — members create/edit socials, service projects, fundraisers, and announcements
 - **Speaker Pipeline** — track prospective speakers from offer/request through scheduling (Kanban board + sortable table views)
-- **Meeting Agenda Generator** — printable 15-row agenda + duty table for the next meeting
+- **Meeting Agenda Generator** — printable 17-row agenda + duty table for the next meeting
 - **Duty Sign-Up Sheet** — printable paper roster for the next 4/8/12 weeks, for clipboard sign-ups
 - **Calendar Assistant** — an AI chat interface (Claude or Gemini) that proposes calendar changes for approval
 - **Event Detail pages** — shareable, no-login links for a single event
